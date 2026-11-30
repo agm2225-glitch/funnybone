@@ -93,6 +93,17 @@ export const fetchPopularCaptionsAction = async (
 
   const { data: captions, error } = await query
 
+  const { data: authData } = await supabase.auth.getUser()
+  console.log('POPULAR FETCH', {
+    period,
+    sort,
+    term,
+    humorFlavorId,
+    user: authData.user?.id ?? 'anonymous',
+    count: captions?.length,
+    error: error?.message,
+  })
+
   if (error) {
     console.error('Error fetching popular captions:', error)
     throw new Error('Failed to fetch popular captions')
