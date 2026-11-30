@@ -15,7 +15,6 @@ export default async function PopularCaptionsPage({
 }: Props) {
   const initialCaptions = await fetchPopularCaptionsAction(100, initialFilter);
 
-  console.log("SERVER first load:", initialFilter, initialCaptions.length);
 
   const auth = await checkAuthStatusAction();
   const isAuthenticated = auth.isAuthenticated && !auth.isAnonymous;
