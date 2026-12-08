@@ -40,47 +40,40 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-    const publicPrefixes = [
-      "/login",            // also covers /login-with-email
-      "/sign-up",
-      "/forgot-password",
-      "/unauthorized",
-      "/account-deleted",
-      "/auth",             // OAuth callback
-      "/google",           // Google callback
-      "/api",
-      "/new/reset-password",
-    ];
+  const publicPrefixes = [
+    "/login", // also covers /login-with-email
+    "/sign-up",
+    "/forgot-password",
+    "/unauthorized",
+    "/account-deleted",
+    "/auth", // OAuth callback
+    "/google", // Google callback
+    "/api",
+    "/new/reset-password",
+  ];
 
-    if (publicPrefixes.some((p) => pathname.startsWith(p))) {
+  if (publicPrefixes.some((p) => pathname.startsWith(p))) {
+    return response;
+  }
+
+  // Logged-out visitors go straight to login
+  if (!user) {
+    // Don't redirect server actions; they need a real action response
+    if (request.headers.get("next-action")) {
       return response;
-    }
-
-    // Logged-out visitors go straight to login
-    if (!user) {
-      // Don't redirect server actions; they need a real action response
-      if (request.headers.get("next-action")) {
-        return response;
-      }
-
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      url.search = "";
-      url.searchParams.set("redirect_to", "/top-100/all-time");
-      return NextResponse.redirect(url);
     }
 
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
-    url.searchParams.set("next", "/top-100/all-time");
+    url.searchParams.set("redirect_to", "/top-100/all-time");
     return NextResponse.redirect(url);
   }
 
   // Handle anonymous users
   if (user.is_anonymous) {
     // Block access to /new for anonymous users
-    if (request.nextUrl.pathname === "/new") {
+    if (pathname === "/new") {
       return NextResponse.redirect(new URL("/login", request.url));
     }
     // Allow access to other routes for anonymous users
