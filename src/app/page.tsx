@@ -1,6 +1,6 @@
-import PopularCaptionsPage from "@/components/popular-captions-page";
+import { redirect } from "next/navigation";
 import { TOP_100_FILTER_HREFS } from "@/lib/top-100";
 
 export default function Home() {
-  return <PopularCaptionsPage {...TOP_100_FILTER_HREFS} />;
+  redirect(TOP_100_FILTER_HREFS.allTimeHref);
 }
